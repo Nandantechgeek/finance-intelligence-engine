@@ -1,8 +1,44 @@
 research_task:
   description: >
-    Conduct thorough research about {topic}.
-    The current year is 2026.
+    Research the latest developments about {topic}.
+    Focus on factual information, market trends, and key developments.
+    Do not include any email formatting, greetings, or placeholders.
+
   expected_output: >
-    A markdown report with clear sections.
+    A comprehensive research report with key findings, market trends, and important developments related to {topic}. Use markdown formatting for clarity.
+
   agent: researcher
-  output_file: output/report.md
+
+
+news_task:
+  description: >
+    Analyze recent news sentiment related to {topic}.
+    Focus on factual news analysis without email formatting.
+
+  expected_output: >
+    A detailed news analysis report covering bullish and bearish sentiment, key news items, and market implications. Use markdown formatting.
+
+  agent: news_analyst
+
+
+risk_task:
+  description: >
+    Analyze investment risks related to {topic}.
+    Provide objective risk assessment without email formatting.
+
+  expected_output: >
+    A comprehensive risk analysis report identifying potential risks, volatility factors, and investment considerations. Use markdown formatting.
+
+  agent: risk_analyst
+
+
+notification_task:
+  description: >
+    Prepare a concise alert summary for the user based on all previous research.
+    Create a professional report summary without email formatting.
+    Do not include placeholders such as "recipient name", "your name", or "im_start".
+
+  expected_output: >
+    A concise executive summary highlighting key findings, risks, and recommendations in markdown format.
+
+  agent: notification_agent
