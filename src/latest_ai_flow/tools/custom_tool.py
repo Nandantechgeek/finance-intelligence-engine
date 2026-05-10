@@ -1,21 +1,12 @@
-from typing import Type
+"""
+Backward compatibility module.
 
-from pydantic import BaseModel, Field
+This module is deprecated. Use the following imports instead:
+  from latest_ai_flow.tools.finance_tool import YFinanceTool
+"""
 
-from crewai.tools import BaseTool
+# Re-export for backward compatibility
+from latest_ai_flow.tools.finance_tool import YFinanceTool, FinanceDataInput
 
+__all__ = ["YFinanceTool", "FinanceDataInput"]
 
-class MyCustomToolInput(BaseModel):
-    """Input schema for MyCustomTool."""
-
-    argument: str = Field(..., description="Description of the argument.")
-
-
-class MyCustomTool(BaseTool):
-    name: str = "Name of my tool"
-    description: str = "Clear description for what this tool is useful for, your agent will need this information to use it."
-    args_schema: Type[BaseModel] = MyCustomToolInput
-
-    def _run(self, argument: str) -> str:
-        # Implementation goes here
-        return "this is an example of a tool output, ignore it and move along."

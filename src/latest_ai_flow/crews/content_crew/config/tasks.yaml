@@ -1,11 +1,15 @@
 research_task:
   description: >
     Research the latest developments about {topic}.
+    Query Type: {query_type}
     Focus on factual information, market trends, and key developments.
+    If the query_type is "sector_analysis", provide a ranked analysis of the sector/category mentioned, not a single company.
     Do not include any email formatting, greetings, or placeholders.
 
   expected_output: >
-    A comprehensive research report with key findings, market trends, and important developments related to {topic}. Use markdown formatting for clarity.
+    A JSON-compatible result containing the target company/sector and a concise research summary.
+    Use structured output fields: company, research_summary, summary, risks, opportunities, sentiment, confidence_score.
+    For sector queries: company field should contain sector/category overview.
 
   agent: researcher
 
@@ -13,10 +17,14 @@ research_task:
 news_task:
   description: >
     Analyze recent news sentiment related to {topic}.
+    Query Type: {query_type}
     Focus on factual news analysis without email formatting.
+    For sector analysis, provide aggregate sentiment across the sector.
 
   expected_output: >
-    A detailed news analysis report covering bullish and bearish sentiment, key news items, and market implications. Use markdown formatting.
+    A JSON-compatible result with clear fields for news analysis and sentiment.
+    Use structured output fields: news_analysis, sentiment, summary, confidence_score.
+    For sector queries: summarize sector sentiment trends and key news patterns.
 
   agent: news_analyst
 
@@ -24,10 +32,14 @@ news_task:
 risk_task:
   description: >
     Analyze investment risks related to {topic}.
+    Query Type: {query_type}
     Provide objective risk assessment without email formatting.
+    For sector analysis, identify key sector-level risks and volatility patterns.
 
   expected_output: >
-    A comprehensive risk analysis report identifying potential risks, volatility factors, and investment considerations. Use markdown formatting.
+    A JSON-compatible result describing the primary risk factors.
+    Use structured output fields: risk_analysis, summary, risks, confidence_score.
+    For sector queries: focus on sector-specific risks and market dynamics.
 
   agent: risk_analyst
 
@@ -35,10 +47,13 @@ risk_task:
 notification_task:
   description: >
     Prepare a concise alert summary for the user based on all previous research.
+    Query Type: {query_type}
     Create a professional report summary without email formatting.
+    For sector analysis, give an investment outlook for the sector rather than a single company recommendation.
     Do not include placeholders such as "recipient name", "your name", or "im_start".
 
   expected_output: >
-    A concise executive summary highlighting key findings, risks, and recommendations in markdown format.
+    A JSON-compatible result containing a final recommendation or outlook.
+    Use structured output fields: final_recommendation, summary, sentiment, confidence_score.
 
   agent: notification_agent
