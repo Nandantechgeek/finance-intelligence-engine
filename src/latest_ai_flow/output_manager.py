@@ -40,12 +40,13 @@ class OutputManager:
         if use_storage_backend:
             self._initialize_storage_backend()
         
-        # Always ensure base directory exists for local operations
-        if not self.storage_backend:
+        # Ensure base directory exists using storage backend
+        if self.storage_backend:
+            self.storage_backend.ensure_directory(str(self.base_dir))
+            logger.info(f"Output manager initialized with {Config.get_storage_mode()} storage backend")
+        else:
             self.base_dir.mkdir(parents=True, exist_ok=True)
             logger.debug(f"Output manager initialized with base directory: {self.base_dir}")
-        else:
-            logger.info(f"Output manager initialized with {Config.get_storage_mode()} storage backend")
 
     def _initialize_storage_backend(self) -> None:
         """
@@ -72,13 +73,16 @@ class OutputManager:
             query_type: Type of query (e.g., "stock_ticker", "sector_analysis")
             
         Returns:
-            Path to query type directory (for local storage)
+            Path to query type directory
         """
         # Normalize query type to directory name
         dir_name = query_type.lower().replace(" ", "_")
         query_dir = self.base_dir / dir_name
-        if not self.storage_backend:
-            query_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Ensure directory exists using storage backend
+        if self.storage_backend:
+            self.storage_backend.ensure_directory(str(query_dir))
+        
         return query_dir
 
     def save_report(
@@ -159,7 +163,16 @@ class OutputManager:
         index_file = self.base_dir / "index.json"
 
         # Load existing index
-        if index_file.exists():
+        if self.storage_backend and self.storage_backend.file_exists(str(index_file)):
+            try:
+                index_content = self.storage_backend.read_file(str(index_file))
+                if index_content.startswith("Error"):
+                    index = {"reports": []}
+                else:
+                    index = json.loads(index_content)
+            except json.JSONDecodeError:
+                index = {"reports": []}
+        elif not self.storage_backend and index_file.exists():
             try:
                 with index_file.open("r", encoding="utf-8") as f:
                     index = json.load(f)
@@ -179,7 +192,10 @@ class OutputManager:
         }
 
         # Update file size if file exists
-        if report_path.exists():
+        if self.storage_backend:
+            # For storage backend, we can't easily get file size, so we'll skip it
+            pass
+        elif report_path.exists():
             entry["size_bytes"] = report_path.stat().st_size
 
         index["reports"].append(entry)
@@ -189,58 +205,12 @@ class OutputManager:
             index["reports"] = index["reports"][-100:]
 
         # Save updated index
-        with index_file.open("w", encoding="utf-8") as f:
-            json.dump(index, f, indent=2)
-
-    def get_reports_summary(self, limit: int = 10) -> str:
-        """
-        Generate a summary of recent reports.
-        
-        Args:
-            limit: Number of recent reports to include
-        Update the report index with metadata about the saved report.
-        
-        Args:
-            query_type: Type of query
-            report_path: Path to saved report
-            topic: Original query topic
-            timestamp: Report generation timestamp
-        """
-        index_file = self.base_dir / "index.json"
-
-        # Load existing index
-        if index_file.exists():
-            try:
-                with index_file.open("r", encoding="utf-8") as f:
-                    index = json.load(f)
-            except (json.JSONDecodeError, IOError):
-                index = {"reports": []}
+        index_json = json.dumps(index, indent=2)
+        if self.storage_backend:
+            self.storage_backend.save_file(str(index_file), index_json)
         else:
-            index = {"reports": []}
-
-        # Add report entry
-        entry = {
-            "query_type": query_type,
-            "topic": topic,
-            "timestamp": timestamp.isoformat(),
-            "filename": report_path.name,
-            "path": str(report_path.relative_to(self.base_dir)),
-            "size_bytes": 0,  # Will be updated when file exists
-        }
-
-        # Update file size if file exists
-        if report_path.exists():
-            entry["size_bytes"] = report_path.stat().st_size
-
-        index["reports"].append(entry)
-
-        # Keep only last 100 reports in index
-        if len(index["reports"]) > 100:
-            index["reports"] = index["reports"][-100:]
-
-        # Save updated index
-        with index_file.open("w", encoding="utf-8") as f:
-            json.dump(index, f, indent=2)
+            with index_file.open("w", encoding="utf-8") as f:
+                f.write(index_json)
 
     def get_reports_summary(self, limit: int = 10) -> str:
         """
@@ -254,14 +224,25 @@ class OutputManager:
         """
         index_file = self.base_dir / "index.json"
 
-        if not index_file.exists():
-            return "No reports generated yet."
+        if self.storage_backend:
+            if not self.storage_backend.file_exists(str(index_file)):
+                return "No reports generated yet."
+            try:
+                index_content = self.storage_backend.read_file(str(index_file))
+                if index_content.startswith("Error"):
+                    return "Unable to read reports index."
+                index = json.loads(index_content)
+            except json.JSONDecodeError:
+                return "Unable to read reports index."
+        else:
+            if not index_file.exists():
+                return "No reports generated yet."
 
-        try:
-            with index_file.open("r", encoding="utf-8") as f:
-                index = json.load(f)
-        except (json.JSONDecodeError, IOError):
-            return "Unable to read reports index."
+            try:
+                with index_file.open("r", encoding="utf-8") as f:
+                    index = json.load(f)
+            except (json.JSONDecodeError, IOError):
+                return "Unable to read reports index."
 
         reports = index.get("reports", [])
         if not reports:

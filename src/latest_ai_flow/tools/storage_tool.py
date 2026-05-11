@@ -29,6 +29,16 @@ class StorageBackend(ABC):
         """Delete the file at the specified path."""
         pass
 
+    @abstractmethod
+    def file_exists(self, path: str) -> bool:
+        """Check if a file exists at the specified path."""
+        pass
+
+    @abstractmethod
+    def ensure_directory(self, path: str) -> str:
+        """Ensure the directory exists at the specified path."""
+        pass
+
 
 class LocalStorageBackend(StorageBackend):
     """Local filesystem storage backend implementation."""
@@ -36,6 +46,9 @@ class LocalStorageBackend(StorageBackend):
     def save_file(self, path: str, content: str) -> str:
         """Save content to a file at the specified path."""
         try:
+            # Ensure directory exists
+            import os
+            os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, 'w', encoding='utf-8') as f:
                 f.write(content)
             return f"File saved successfully to {path}"
@@ -54,6 +67,8 @@ class LocalStorageBackend(StorageBackend):
         """List files in the specified directory."""
         try:
             import os
+            if not os.path.exists(directory):
+                return []
             return [f for f in os.listdir(directory) if os.path.isfile(os.path.join(directory, f))]
         except Exception as e:
             return [f"Error listing files in {directory}: {str(e)}"]
@@ -69,6 +84,20 @@ class LocalStorageBackend(StorageBackend):
                 return f"File {path} does not exist"
         except Exception as e:
             return f"Error deleting file {path}: {str(e)}"
+
+    def file_exists(self, path: str) -> bool:
+        """Check if a file exists at the specified path."""
+        import os
+        return os.path.exists(path)
+
+    def ensure_directory(self, path: str) -> str:
+        """Ensure the directory exists at the specified path."""
+        try:
+            import os
+            os.makedirs(path, exist_ok=True)
+            return f"Directory ensured: {path}"
+        except Exception as e:
+            return f"Error creating directory {path}: {str(e)}"
 
 
 class StorageTool:

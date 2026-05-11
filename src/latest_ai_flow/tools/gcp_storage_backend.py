@@ -233,6 +233,41 @@ class GCPStorageBackend(StorageBackend):
         )
         return f"[PLACEHOLDER] Would delete file from GCS at: {path}"
 
+    def file_exists(self, path: str) -> bool:
+        """
+        Check if file exists in Google Cloud Storage bucket.
+
+        Args:
+            path: Object path in the bucket to check
+
+        Returns:
+            True if file exists, False otherwise
+
+        TODO: Implement actual GCP exists check
+        """
+        logger.warning(
+            f"[PLACEHOLDER] file_exists operation not yet implemented for: {path}"
+        )
+        return False
+
+    def ensure_directory(self, path: str) -> str:
+        """
+        Ensure directory exists in Google Cloud Storage bucket.
+
+        For GCS, directories are implicit (just part of object paths).
+        This method is a no-op for cloud storage.
+
+        Args:
+            path: Directory path (ignored for cloud storage)
+
+        Returns:
+            Success message
+        """
+        logger.info(
+            f"GCS directories are implicit - no action needed for: {path}"
+        )
+        return f"Directory structure implicit in GCS: {path}"
+
     def __repr__(self) -> str:
         """String representation for debugging."""
         return (

@@ -1,30 +1,33 @@
 research_task:
   description: >
-    Research the latest developments about {topic}.
+    Research the latest market developments for {topic}.
     Query Type: {query_type}
-    Focus on factual information, market trends, and key developments.
-    If the query_type is "sector_analysis", provide a ranked analysis of the sector/category mentioned, not a single company.
+    Use concrete sector- or company-specific drivers, avoiding broad generic statements.
+    For sector analysis, explain demand and supply dynamics, regulatory catalysts, growth levers, and cost pressures.
+    If India is relevant, emphasize India-specific policy, credit, affordability, consumption, or export demand drivers.
+    Provide analysis that is grounded in observable market signals and avoid vague finance buzzwords.
     Do not include any email formatting, greetings, or placeholders.
 
   expected_output: >
     A JSON-compatible result containing the target company/sector and a concise research summary.
     Use structured output fields: company, research_summary, summary, risks, opportunities, sentiment, confidence_score.
-    For sector queries: company field should contain sector/category overview.
+    For sector queries: company field should contain sector/category overview and mention at least two sector drivers.
 
   agent: researcher
 
 
 news_task:
   description: >
-    Analyze recent news sentiment related to {topic}.
+    Analyze recent news developments related to {topic}.
     Query Type: {query_type}
-    Focus on factual news analysis without email formatting.
-    For sector analysis, provide aggregate sentiment across the sector.
+    Focus on concrete news catalysts, sector sentiment, and market implications.
+    For sector analysis, identify the news items that are changing investor expectations or sector momentum.
+    Avoid repeating generic headlines and instead explain why each news trend matters for the sector.
 
   expected_output: >
     A JSON-compatible result with clear fields for news analysis and sentiment.
     Use structured output fields: news_analysis, sentiment, summary, confidence_score.
-    For sector queries: summarize sector sentiment trends and key news patterns.
+    For sector queries: summarize sector sentiment trends, key catalysts, and any regional or India-specific market implications.
 
   agent: news_analyst
 
@@ -33,13 +36,14 @@ risk_task:
   description: >
     Analyze investment risks related to {topic}.
     Query Type: {query_type}
-    Provide objective risk assessment without email formatting.
-    For sector analysis, identify key sector-level risks and volatility patterns.
+    Provide objective risk assessment with sector-specific vulnerabilities, not generic caution.
+    For sector analysis, identify risks such as policy changes, credit quality, capital costs, demand volatility, margin pressure, or regulatory intervention.
+    If India is relevant, mention specific domestic risks like RBI policy, loan asset quality, fiscal targets, or local demand cycles.
 
   expected_output: >
     A JSON-compatible result describing the primary risk factors.
     Use structured output fields: risk_analysis, summary, risks, confidence_score.
-    For sector queries: focus on sector-specific risks and market dynamics.
+    For sector queries: focus on sector-specific, actionable risk themes and market dynamics.
 
   agent: risk_analyst
 
@@ -48,12 +52,13 @@ notification_task:
   description: >
     Prepare a concise alert summary for the user based on all previous research.
     Query Type: {query_type}
-    Create a professional report summary without email formatting.
-    For sector analysis, give an investment outlook for the sector rather than a single company recommendation.
-    Do not include placeholders such as "recipient name", "your name", or "im_start".
+    Create a practical outlook that highlights the strongest opportunities and most important risks.
+    For sector analysis, give an investment outlook for the sector with clear market context rather than broad phrasing.
+    Avoid placeholders such as "recipient name", "your name", or "im_start".
 
   expected_output: >
     A JSON-compatible result containing a final recommendation or outlook.
     Use structured output fields: final_recommendation, summary, sentiment, confidence_score.
+    For sector queries: include at least one India-specific insight if the sector has India relevance.
 
   agent: notification_agent

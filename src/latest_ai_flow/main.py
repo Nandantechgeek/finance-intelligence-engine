@@ -70,11 +70,13 @@ class ResearchFlowState(BaseModel):
 
 def task_output_dict(result, task_name: str, fallback_index: int) -> dict[str, str]:
     for task in result.tasks_output:
-        if task.name == task_name:
+        task_name_attr = getattr(task, "name", None) or getattr(task, "task_name", None)
+        if task_name_attr == task_name:
             return task.to_dict()
 
     if len(result.tasks_output) > fallback_index:
-        return result.tasks_output[fallback_index].to_dict()
+        task = result.tasks_output[fallback_index]
+        return task.to_dict() if hasattr(task, "to_dict") else {}
 
     return {}
 
