@@ -1,5 +1,4 @@
 from argparse import ArgumentParser
-from pathlib import Path
 import re
 import logging
 
@@ -8,6 +7,7 @@ from pydantic import BaseModel
 from crewai.flow import Flow, listen, start
 
 from latest_ai_flow.config import Config
+from latest_ai_flow.output_manager import OutputManager
 from latest_ai_flow.crews.content_crew.content_crew import ResearchCrew
 
 # Configure logging
@@ -273,24 +273,15 @@ class LatestAiFlow(Flow[ResearchFlowState]):
         self.state.report = build_markdown_report(result, self.state.query_type)
         logger.info("Markdown report generated")
 
-        output_dir = Path(Config.OUTPUT_DIR)
-        output_dir.mkdir(parents=True, exist_ok=True)
+        output_manager = OutputManager(Config.OUTPUT_DIR)
+        report_path = output_manager.save_report(
+            report_content=self.state.report,
+            query_type=self.state.query_type or "unknown",
+            topic=self.state.topic,
+            timestamp=datetime.now(),
+        )
 
-        if Config.PRESERVE_REPORT_TIMESTAMPS:
-            timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
-            output_path = output_dir / f"report_{timestamp}.md"
-            counter = 1
-            while output_path.exists():
-                output_path = output_dir / f"report_{timestamp}_{counter}.md"
-                counter += 1
-        else:
-            # For AMP deployment, use deterministic filename
-            output_path = output_dir / "report_latest.md"
-
-        with output_path.open("w", encoding="utf-8") as f:
-            f.write(self.state.report)
-
-        self.state.report_path = str(output_path)
+        self.state.report_path = str(report_path)
         logger.info(f"Report saved to: {self.state.report_path}")
 
     @listen(run_research)
