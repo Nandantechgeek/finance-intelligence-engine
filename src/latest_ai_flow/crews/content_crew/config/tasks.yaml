@@ -2,10 +2,14 @@ research_task:
   description: >
     Research the latest market developments for {topic}.
     Query Type: {query_type}
-    Use concrete sector- or company-specific drivers, avoiding broad generic statements.
-    For sector analysis, explain demand and supply dynamics, regulatory catalysts, growth levers, and cost pressures.
-    If India is relevant, emphasize India-specific policy, credit, affordability, consumption, or export demand drivers.
-    Provide analysis that is grounded in observable market signals and avoid vague finance buzzwords.
+    For sector analysis, your response MUST:
+      - Reference current Indian market conditions, policy drivers, infrastructure constraints, and financing conditions if relevant.
+      - Identify sector-specific risks and real operational challenges (e.g., supply chain, regulatory bottlenecks, capital access, technology adoption, demand volatility).
+      - Use concrete, recent, and realistic examples or data points where possible.
+      - Avoid generic or repetitive financial language, corporate buzzwords, or vague statements.
+      - Focus on actionable, sector-grounded insights, not broad generalizations.
+      - If India is relevant, highlight India-specific policy, credit, affordability, consumption, or export demand drivers.
+      - Provide analysis grounded in observable market signals, regulatory changes, or financial realities.
     Do not include any email formatting, greetings, or placeholders.
 
   expected_output: >
@@ -20,9 +24,11 @@ news_task:
   description: >
     Analyze recent news developments related to {topic}.
     Query Type: {query_type}
-    Focus on concrete news catalysts, sector sentiment, and market implications.
-    For sector analysis, identify the news items that are changing investor expectations or sector momentum.
-    Avoid repeating generic headlines and instead explain why each news trend matters for the sector.
+    For sector analysis, your response MUST:
+      - Identify news items with direct impact on Indian market conditions, sector policy, infrastructure, or financing if relevant.
+      - Explain why each news trend matters for the sector, referencing specific operational or financial implications.
+      - Avoid generic headlines or summaries; provide sector-specific, actionable context.
+      - Highlight any India-specific news or regulatory changes if applicable.
 
   expected_output: >
     A JSON-compatible result with clear fields for news analysis and sentiment.
@@ -36,9 +42,10 @@ risk_task:
   description: >
     Analyze investment risks related to {topic}.
     Query Type: {query_type}
-    Provide objective risk assessment with sector-specific vulnerabilities, not generic caution.
-    For sector analysis, identify risks such as policy changes, credit quality, capital costs, demand volatility, margin pressure, or regulatory intervention.
-    If India is relevant, mention specific domestic risks like RBI policy, loan asset quality, fiscal targets, or local demand cycles.
+    For sector analysis, your response MUST:
+      - Identify sector-specific, actionable risk themes (e.g., policy changes, credit quality, capital costs, demand volatility, margin pressure, regulatory intervention, infrastructure bottlenecks, operational disruptions).
+      - Reference Indian regulatory, fiscal, or credit risks if relevant (e.g., RBI policy, loan asset quality, fiscal targets, local demand cycles).
+      - Avoid generic caution or boilerplate risk language; provide concrete, realistic risk factors.
 
   expected_output: >
     A JSON-compatible result describing the primary risk factors.
@@ -52,8 +59,10 @@ notification_task:
   description: >
     Prepare a concise alert summary for the user based on all previous research.
     Query Type: {query_type}
-    Create a practical outlook that highlights the strongest opportunities and most important risks.
-    For sector analysis, give an investment outlook for the sector with clear market context rather than broad phrasing.
+    For sector analysis, your response MUST:
+      - Give an investment outlook for the sector with clear, realistic market context (not broad phrasing).
+      - Reference India-specific insights, policy, or operational realities if relevant.
+      - Avoid generic or repetitive language; focus on actionable, sector-grounded recommendations.
     Avoid placeholders such as "recipient name", "your name", or "im_start".
 
   expected_output: >

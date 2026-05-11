@@ -1,3 +1,18 @@
+def filter_buzzwords(text: str) -> str:
+    """Remove or flag generic financial buzzwords and boilerplate phrases."""
+    if not text:
+        return text
+    # List of common buzzwords/phrases to flag or reduce
+    buzzwords = [
+        "attractive investment opportunity", "favorable changes", "game changer", "cutting-edge", "synergy", "robust growth", "unprecedented", "paradigm shift", "leveraging", "innovative solutions", "holistic approach", "stakeholder engagement", "value proposition", "scalable", "disruptive", "empower", "best-in-class", "world-class", "dynamic market", "unleash potential", "unparalleled", "seamless integration", "strategic expansion", "drive towards digitalization", "corporate sustainability goals", "key challenges include", "maintain a competitive edge", "set for continued growth", "attractive investment", "market momentum", "sector momentum", "market stability", "financial outcomes", "growth trajectory", "market dynamics", "sector sentiment", "sector overview", "market outlook", "growth drivers", "key risks", "leading companies"
+    ]
+    # Remove or flag buzzwords
+    for word in buzzwords:
+        text = re.sub(rf"\\b{re.escape(word)}\\b", "[generic removed]", text, flags=re.IGNORECASE)
+    # Optionally, flag if too many buzzwords were removed
+    if text.count("[generic removed]") > 2:
+        text += "\n\n⚠️ Too much generic language detected. Please provide more sector-specific, realistic details."
+    return text
 from argparse import ArgumentParser
 import re
 import logging
@@ -186,23 +201,23 @@ def build_markdown_report(result, query_type: str = None) -> str:
             "",
             "## Sector Overview",
             "",
-            research.get("summary", "").strip() or "N/A",
+            filter_buzzwords(research.get("summary", "").strip() or "N/A"),
             "",
             "## Leading Companies",
             "",
-            research.get("company", "").strip() or "N/A",
+            filter_buzzwords(research.get("company", "").strip() or "N/A"),
             "",
             "## Growth Drivers",
             "",
-            research.get("opportunities", "").strip() or "N/A",
+            filter_buzzwords(research.get("opportunities", "").strip() or "N/A"),
             "",
             "## Key Risks",
             "",
-            risk.get("risks", "").strip() or "N/A",
+            filter_buzzwords(risk.get("risks", "").strip() or "N/A"),
             "",
             "## Market Outlook",
             "",
-            notification.get("summary", "").strip() or "N/A",
+            filter_buzzwords(notification.get("summary", "").strip() or "N/A"),
             "",
             f"**Confidence Score:** {notification.get('confidence_score', 'N/A')}",
         ]
